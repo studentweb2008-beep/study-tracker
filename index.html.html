@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f7bff">
+<title>Focus Study</title>
+<style>
+  :root{color-scheme:light dark;--bg:#eef3fb;--card:#fff;--text:#16213a;--muted:#6b7893;--line:#e1e8f5;--accent:#2f7bff;--accent2:#e6f0ff;--accentText:#fff;--danger:#e0413b;--ok:#22c55e;--hero:linear-gradient(135deg,#d9ebff,#eaf4ff 60%,#fff3e0)}
+  @media(prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#171f33;--text:#eaf0ff;--muted:#9fb0d0;--line:#27324d;--accent:#5b9bff;--accent2:#1d2b4a;--accentText:#0e1424;--danger:#ff7b73;--hero:linear-gradient(135deg,#1b2d52,#18253f 60%,#2a2536)}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+  button,input,select{font:inherit}
+  button{border:0;border-radius:999px;padding:10px 20px;background:var(--accent);color:var(--accentText);font-weight:650;cursor:pointer}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  button.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+  button.small{padding:6px 12px;font-size:13px}
+  input,select{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+  label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+  .hidden{display:none!important}
+  .muted{color:var(--muted);font-size:13px}
+  .center{text-align:center}
+  header{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;padding:12px 22px;background:var(--bg)}
+  .logo{font-weight:800;font-size:18px;white-space:nowrap}
+  .search{flex:1;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--muted)}
+  .search input{border:0;background:transparent;padding:0;outline:0}
+  .badges{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+  main{max-width:1180px;margin:auto;padding:6px 22px 30px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:18px;box-shadow:0 6px 24px #1d3a7a0d}
+  .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}.search{order:5;max-width:none;flex-basis:100%}main{padding:6px 12px 30px}}
+  .section-title{font-size:18px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .hero{background:var(--hero);display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;min-height:230px}
+  .hero h2{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 8px}
+  .hero h2 span{color:var(--accent)}
+  .hero svg{width:min(240px,38vw);flex:none}
+  .timerCard{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .timer{font-size:clamp(38px,8vw,56px);font-weight:800;font-variant-numeric:tabular-nums;flex:1;min-width:200px}
+  ul{list-style:none;padding:0;margin:0}
+  li.item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:var(--accent2);border-radius:14px}
+  .item .name{flex:1;overflow-wrap:anywhere;font-weight:600}
+  .item.done .name{text-decoration:line-through;color:var(--muted)}
+  .item input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .row input{flex:1;min-width:140px}
+  .tabs{display:flex;gap:7px;margin-bottom:12px}
+  .tabs button{background:transparent;color:var(--text);border:1px solid var(--line);padding:5px 14px}
+  .tabs button.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+  .chart-wrap{height:230px;position:relative}
+  .ring{position:relative;width:150px;height:150px;margin:6px auto 10px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+  .week{display:flex;justify-content:space-between;margin-top:8px}
+  .week div{text-align:center;font-size:11px;color:var(--muted)}
+  .week i{display:flex;width:26px;height:26px;border-radius:50%;margin:0 auto 3px;align-items:center;justify-content:center;font-style:normal;font-size:13px;border:2px solid var(--line);color:#fff}
+  .week i.on{background:var(--accent);border-color:var(--accent)}
+  .lb li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px}
+  .lb li.me{background:var(--accent2);font-weight:700}
+  .lb .rank{width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+  .lb li:nth-child(1) .rank{background:#fbbf24;color:#4a3200}
+  .lb .nm{flex:1;overflow-wrap:anywhere}
+  .login{max-width:440px;margin:12vh auto;text-align:center}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+  #toast.show{opacity:1}
+  .day-title{margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎯 Focus Study</div>
+  <div class="search hidden" id="searchBox"><input id="searchInput" placeholder="Search your classes..." aria-label="Search classes"></div>
+  <div class="badges">
+    <span class="badge hidden" id="streakBadge">🔥 0</span>
+    <span class="badge hidden" id="hoursBadge">⏱ 0h</span>
+    <button id="logoutBtn" class="secondary small hidden">Log out</button>
+  </div>
+</header>
+
+<main>
+  <!-- Login -->
+  <section id="loginView" class="card login">
+    <h2>Welcome to Focus Study</h2>
+    <p class="muted">Sign in securely with your Google account.</p>
+    <button id="loginBtn">Continue with Google</button>
+  </section>
+
+  <!-- Profile -->
+  <section id="profileView" class="card hidden" style="max-width:500px;margin:24px auto">
+    <h2 class="section-title">Student Profile</h2>
+    <label for="pName">Full name</label>
+    <input id="pName" maxlength="40" autocomplete="name">
+    <label for="pAge">Age</label>
+    <input id="pAge" type="number" min="13" max="100" inputmode="numeric">
+    <label for="pCollege">School / College</label>
+    <input id="pCollege" maxlength="80">
+    <label for="pFixed">Is your weekly class timetable fixed?</label>
+    <select id="pFixed">
+      <option value="yes">Yes, repeat it every week</option>
+      <option value="no">No, my classes change daily</option>
+    </select>
+    <label for="pGoal">Daily study goal (minutes)</label>
+    <input id="pGoal" type="number" min="10" max="900" inputmode="numeric" value="120">
+    <p class="muted">The leaderboard displays your name and recorded study time. Use the privacy option to hide your entry.</p>
+    <button id="saveProfileBtn" style="width:100%;margin-top:12px">Save profile</button>
+  </section>
+
+  <!-- App -->
+  <section id="appView" class="hidden">
+    <div class="grid">
+      <div>
+        <div class="card hero">
+          <div>
+            <h2 id="greeting">Good morning, <span>Student</span>! 👋</h2>
+            <p class="muted" style="font-size:15px;margin:0 0 16px">One study session closer to your goal.</p>
+            <button id="heroBtn">Start studying →</button>
+          </div>
+          <!-- original mascot -->
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <ellipse cx="100" cy="186" rx="62" ry="9" fill="#00000018"/>
+            <path d="M52 112c0-40 22-72 48-72s48 32 48 72c0 34-20 62-48 62s-48-28-48-62z" fill="#3d8bff"/>
+            <path d="M72 124c0-22 12-40 28-40s28 18 28 40c0 22-12 42-28 42s-28-20-28-42z" fill="#e8f3ff"/>
+            <circle cx="82" cy="78" r="15" fill="#fff"/><circle cx="118" cy="78" r="15" fill="#fff"/>
+            <circle cx="85" cy="80" r="7" fill="#16213a"/><circle cx="115" cy="80" r="7" fill="#16213a"/>
+            <circle cx="87" cy="77" r="2.4" fill="#fff"/><circle cx="117" cy="77" r="2.4" fill="#fff"/>
+            <path d="M92 92l8 12 8-12z" fill="#ffb02e"/>
+            <path d="M64 104q36 22 72 0l-4 14q-32 16-64 0z" fill="#ffc83d"/>
+            <path d="M146 96q30-18 32 6-10 14-30 12z" fill="#2f7bff"/>
+            <path d="M54 100q-24-6-24 14 12 8 28 0z" fill="#2f7bff"/>
+            <path d="M86 40q14-18 28 0z" fill="#2a6fe0"/>
+          </svg>
+        </div>
+
+        <div class="card timerCard" id="timerCard">
+          <div>
+            <h2 class="section-title" style="margin:0">⏱ Study Timer</h2>
+            <p class="muted" id="todayTotal" style="margin:2px 0 0"></p>
+          </div>
+          <div class="timer" id="timerDisplay">00:00:00</div>
+          <button id="timerBtn">Start studying</button>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">✅ Today's Classes <span class="muted" id="todayLabel"></span></h2>
+          <ul id="classList"></ul>
+          <p class="muted hidden" id="noClass">No classes added for today.</p>
+          <div class="row" style="margin-top:12px">
+            <input id="newClass" maxlength="60" placeholder="Enter a subject or class">
+            <button id="addClassBtn" class="small">Add class</button>
+          </div>
+        </div>
+
+        <div class="card" id="timetableCard">
+          <h2 class="section-title">🗓 Weekly Timetable</h2>
+          <p class="muted">Your timetable repeats every week. Changes affect future daily schedules.</p>
+          <div class="row">
+            <select id="ttDay" style="width:auto">
+              <option value="mon">Monday</option><option value="tue">Tuesday</option>
+              <option value="wed">Wednesday</option><option value="thu">Thursday</option>
+              <option value="fri">Friday</option><option value="sat">Saturday</option>
+              <option value="sun">Sunday</option>
+            </select>
+            <input id="ttSubject" maxlength="60" placeholder="Subject / class">
+            <button id="ttAddBtn" class="small">Add</button>
+          </div>
+          <div id="ttList" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">📊 Progress</h2>
+          <div class="tabs" id="rangeTabs">
+            <button data-d="7" class="active">7 days</button>
+            <button data-d="30">30 days</button>
+          </div>
+          <h3 style="font-size:14px">Class completion (%)</h3>
+          <div class="chart-wrap"><canvas id="classChart"></canvas></div>
+          <h3 style="font-size:14px;margin-top:22px">Study time (hours)</h3>
+          <div class="chart-wrap"><canvas id="studyChart"></canvas></div>
+          <p class="muted">Days without scheduled classes are shown empty in class completion.</p>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h2 class="section-title">Your Daily Goal <button id="goalBtn" class="secondary small">Edit</button></h2>
+          <div class="ring">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="12"/>
+              <circle id="ringFg" cx="75" cy="75" r="62" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"/>
+            </svg>
+            <div class="mid"><span id="ringText">0 / 120</span><span class="muted">min today</span></div>
+          </div>
+          <p class="muted center" id="ringMsg"></p>
+          <div class="week" id="weekRow"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">🏆 Leaderboard</h2>
+          <div class="tabs" id="lbTabs">
+            <button data-d="7" class="active">7 days</button>
+            <button data-d="30">30 days</button>
+          </div>
+          <ul class="lb" id="lbList"></ul>
+          <p class="muted hidden" id="lbEmpty">No study records yet.</p>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--text)">
+            <input type="checkbox" id="hideMe" style="width:auto"> Hide my name from leaderboard
+          </label>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">⚙ Profile</h2>
+          <p class="muted" id="profileInfo"></p>
+          <button id="editProfileBtn" class="secondary small">Edit profile</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, serverTimestamp, collection, getDocs, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBxXN-8Ywzqi1vgr2HqWxpMf0N0pVbThGU",
+  authDomain: "study-streak-e67b8.firebaseapp.com",
+  projectId: "study-streak-e67b8",
+  storageBucket: "study-streak-e67b8.firebasestorage.app",
+  messagingSenderId: "574720963743",
+  appId: "1:574720963743:web:d64fe6387da58a2f67deaa",
+  measurementId: "G-8WZ69F7TBN"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const DAYS = ["sun","mon","tue","wed","thu","fri","sat"];
+const DAY_NAMES = {mon:"Monday",tue:"Tuesday",wed:"Wednesday",thu:"Thursday",fri:"Friday",sat:"Saturday",sun:"Sunday"};
+
+let user = null, profile = null, todayData = null;
+let timerRunning = false, timerStartMs = 0, tick = null;
+let range = 7, lbRange = 7, classChart = null, studyChart = null;
+
+const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayStr = () => dateKey(new Date());
+const pad = n => String(n).padStart(2,"0");
+const hms = s => `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
+const hm = s => `${Math.floor(s/3600)} hr ${pad(Math.floor(s%3600/60))} min`;
+const goalMin = () => Number(profile?.goalMinutes) || 120;
+
+function toast(message){
+  const el = $("toast"); el.textContent = message; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+function show(view){
+  ["loginView","profileView","appView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
+  const inApp = view === "appView";
+  $("logoutBtn").classList.toggle("hidden", view === "loginView");
+  ["searchBox","streakBadge","hoursBadge"].forEach(id => $(id).classList.toggle("hidden", !inApp));
+}
+function stopTick(){ if (tick) clearInterval(tick); tick = null; }
+function startTick(){
+  stopTick();
+  const update = () => { $("timerDisplay").textContent = hms(Math.max(0, Math.floor((Date.now() - timerStartMs) / 1000))); };
+  update(); tick = setInterval(update, 1000);
+}
+function lastDays(n){
+  const a = [];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); a.push(dateKey(d)); }
+  return a;
+}
+function dayStartAfter(ms){ const d = new Date(ms); d.setHours(24,0,0,0); return d.getTime(); }
+async function guarded(action){
+  try { await action(); }
+  catch (error) { console.error(error); toast("Something went wrong. Check your connection and Firebase settings."); }
+}
+
+/* ---------- Login / Logout ---------- */
+$("loginBtn").onclick = () => guarded(() => signInWithPopup(auth, new GoogleAuthProvider()));
+$("logoutBtn").onclick = () => guarded(() => signOut(auth));
+
+onAuthStateChanged(auth, async signedInUser => {
+  user = signedInUser;
+  if (!user) { stopTick(); show("loginView"); return; }
+  await guarded(async () => {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (!snap.exists()) { fillProfile(null); show("profileView"); return; }
+    profile = snap.data();
+    await startApp();
+  });
+});
+
+/* ---------- Profile ---------- */
+function fillProfile(p){
+  $("pName").value = p?.name || user?.displayName?.slice(0,40) || "";
+  $("pAge").value = p?.age || "";
+  $("pCollege").value = p?.college || "";
+  $("pFixed").value = p ? (p.fixed ? "yes" : "no") : "yes";
+  $("pGoal").value = p?.goalMinutes || 120;
+}
+$("saveProfileBtn").onclick = () => guarded(async () => {
+  const name = $("pName").value.trim(), age = Number($("pAge").value), college = $("pCollege").value.trim();
+  const goal = Math.round(Number($("pGoal").value));
+  if (!name || !college || !Number.isInteger(age) || age < 13 || age > 100) { toast("Enter a name, school/college and valid age."); return; }
+  if (!(goal >= 10 && goal <= 900)) { toast("Daily goal must be 10 to 900 minutes."); return; }
+  const data = { name, age, college, fixed: $("pFixed").value === "yes", goalMinutes: goal };
+  if (!profile) { data.timetable = {}; data.hideFromBoard = false; data.timerRunning = false; }
+  await setDoc(doc(db, "users", user.uid), data, { merge: true });
+  profile = (await getDoc(doc(db, "users", user.uid))).data();
+  await setDoc(doc(db, "leaderboard", user.uid), { name: profile.name, hidden: !!profile.hideFromBoard }, { merge: true });
+  await startApp();
+});
+$("editProfileBtn").onclick = () => { fillProfile(profile); show("profileView"); };
+$("goalBtn").onclick = () => { fillProfile(profile); show("profileView"); };
+
+/* ---------- Start app ---------- */
+function setGreeting(){
+  const h = new Date().getHours();
+  const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const first = (profile.name || "Student").split(" ")[0];
+  const el = $("greeting"); el.textContent = `${part}, `;
+  const s = document.createElement("span"); s.textContent = first; el.append(s, " 👋");
+}
+async function startApp(){
+  show("appView");
+  setGreeting();
+  $("profileInfo").textContent = `${profile.name} · ${profile.college}`;
+  $("hideMe").checked = !!profile.hideFromBoard;
+  $("timetableCard").classList.toggle("hidden", !profile.fixed);
+  $("todayLabel").textContent = `(${DAY_NAMES[DAYS[new Date().getDay()]]}, ${todayStr()})`;
+  await loadToday();
+  renderTimetable();
+  resumeTimer();
+  await Promise.all([drawCharts(), drawLeaderboard()]);
+}
+
+/* ---------- Today's classes ---------- */
+function timetableClasses(){
+  const wd = DAYS[new Date().getDay()];
+  return profile.fixed ? (profile.timetable?.[wd] || []).map(name => ({ name, done: false })) : [];
+}
+async function loadToday(){
+  const ref = doc(db, "users", user.uid, "daily", todayStr());
+  let snap = await getDoc(ref);
+  if (!snap.exists()) {
+    await setDoc(ref, { date: todayStr(), classes: timetableClasses(), studySeconds: 0 });
+    snap = await getDoc(ref);
+  } else if (!Array.isArray(snap.data().classes)) {
+    await setDoc(ref, { date: todayStr(), classes: timetableClasses() }, { merge: true });
+    snap = await getDoc(ref);
+  }
+  todayData = snap.data();
+  todayData.classes = Array.isArray(todayData.classes) ? todayData.classes : [];
+  renderClasses();
+}
+function renderClasses(){
+  const ul = $("classList"); ul.replaceChildren();
+  const filter = $("searchInput").value.trim().toLowerCase();
+  const visible = todayData.classes.map((item, index) => ({ item, index })).filter(x => x.item.name.toLowerCase().includes(filter));
+  $("noClass").classList.toggle("hidden", visible.length > 0);
+  visible.forEach(({ item, index }) => {
+    const li = document.createElement("li"); li.className = "item" + (item.done ? " done" : "");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!item.done;
+    cb.setAttribute("aria-label", `Mark ${item.name} complete`);
+    cb.onchange = () => guarded(async () => { todayData.classes[index].done = cb.checked; await saveClasses(); });
+    const name = document.createElement("span"); name.className = "name"; name.textContent = item.name;
+    const del = document.createElement("button"); del.className = "danger small"; del.textContent = "Remove";
+    del.onclick = () => guarded(async () => { todayData.classes.splice(index, 1); await saveClasses(); });
+    li.append(cb, name, del); ul.append(li);
+  });
+  $("todayTotal").textContent = todayData.studySeconds ? `Today's tracked study time: ${hm(todayData.studySeconds)}` : "";
+}
+$("searchInput").oninput = () => { if (todayData) renderClasses(); };
+async function saveClasses(){
+  await updateDoc(doc(db, "users", user.uid, "daily", todayStr()), { classes: todayData.classes });
+  renderClasses();
+  await drawCharts();
+}
+$("addClassBtn").onclick = () => guarded(async () => {
+  const name = $("newClass").value.trim(); if (!name) return;
+  todayData.classes.push({ name, done: false });
+  $("newClass").value = "";
+  await saveClasses();
+});
+
+/* ---------- Weekly timetable ---------- */
+function renderTimetable(){
+  const box = $("ttList"); box.replaceChildren();
+  for (const day of ["mon","tue","wed","thu","fri","sat","sun"]) {
+    const subjects = profile.timetable?.[day] || [];
+    if (!subjects.length) continue;
+    const heading = document.createElement("div"); heading.className = "muted day-title"; heading.textContent = DAY_NAMES[day]; box.append(heading);
+    const ul = document.createElement("ul");
+    subjects.forEach((subject, index) => {
+      const li = document.createElement("li"); li.className = "item";
+      const name = document.createElement("span"); name.className = "name"; name.textContent = subject;
+      const del = document.createElement("button"); del.className = "danger small"; del.textContent = "Remove";
+      del.onclick = () => guarded(async () => { profile.timetable[day].splice(index, 1); await saveTimetable(); });
+      li.append(name, del); ul.append(li);
+    });
+    box.append(ul);
+  }
+}
+async function saveTimetable(){
+  await updateDoc(doc(db, "users", user.uid), { timetable: profile.timetable });
+  renderTimetable();
+}
+$("ttAddBtn").onclick = () => guarded(async () => {
+  const name = $("ttSubject").value.trim(); if (!name) return;
+  const day = $("ttDay").value;
+  profile.timetable = profile.timetable || {};
+  profile.timetable[day] = profile.timetable[day] || [];
+  profile.timetable[day].push(name);
+  $("ttSubject").value = "";
+  await saveTimetable();
+});
+
+/* ---------- Timer (uses server time) ---------- */
+function setTimerButtons(){
+  const t = timerRunning ? "Stop studying" : "Start studying";
+  $("timerBtn").textContent = t;
+  $("heroBtn").textContent = timerRunning ? "Stop studying ■" : "Start studying →";
+}
+function resumeTimer(){
+  if (profile.timerRunning && profile.timerStart) {
+    timerRunning = true; timerStartMs = profile.timerStart.toMillis(); startTick();
+  } else {
+    timerRunning = false; stopTick(); $("timerDisplay").textContent = "00:00:00";
+  }
+  setTimerButtons();
+}
+
+// Splits studied time across days if the timer passes midnight.
+// Only studySeconds is written, so existing classes are never erased.
+async function addStudySecondsAcrossDates(startMs, endMs){
+  let cursor = startMs;
+  while (cursor < endMs) {
+    const boundary = Math.min(endMs, dayStartAfter(cursor));
+    const seconds = Math.floor((boundary - cursor) / 1000);
+    if (seconds > 0) {
+      const key = dateKey(new Date(cursor));
+      await setDoc(doc(db, "users", user.uid, "daily", key), { date: key, studySeconds: increment(seconds) }, { merge: true });
+      await setDoc(doc(db, "leaderboard", user.uid), { name: profile.name, hidden: !!profile.hideFromBoard, days: { [key]: increment(seconds) } }, { merge: true });
+    }
+    cursor = boundary;
+  }
+}
+
+async function toggleTimer(){
+  const btns = [$("timerBtn"), $("heroBtn")], userRef = doc(db, "users", user.uid);
+  btns.forEach(b => b.disabled = true);
+  try {
+    if (!timerRunning) {
+      await updateDoc(userRef, { timerStart: serverTimestamp(), timerRunning: true });
+      profile = (await getDoc(userRef)).data();
+      timerRunning = true; timerStartMs = profile.timerStart.toMillis(); startTick();
+      setTimerButtons();
+      $("timerCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      await updateDoc(userRef, { timerEnd: serverTimestamp(), timerRunning: false });
+      const latest = (await getDoc(userRef)).data();
+      const start = latest.timerStart.toMillis(), end = latest.timerEnd.toMillis();
+      const duration = Math.max(0, Math.min(end - start, 12 * 60 * 60 * 1000)); // max 12 hours per session
+      timerRunning = false; stopTick();
+      if (duration > 0) {
+        await addStudySecondsAcrossDates(start, start + duration);
+        toast(`${hm(Math.floor(duration / 1000))} added to your study record.`);
+      }
+      profile = latest;
+      await loadToday();
+      await Promise.all([drawCharts(), drawLeaderboard()]);
+      setTimerButtons();
+      $("timerDisplay").textContent = "00:00:00";
+    }
+  } finally { btns.forEach(b => b.disabled = false); }
+}
+$("timerBtn").onclick = () => guarded(toggleTimer);
+$("heroBtn").onclick = () => guarded(toggleTimer);
+
+/* ---------- Stats: goal ring, week row, streak ---------- */
+function renderStats(all, map){
+  const C = 389.6; // 2 * PI * 62
+  const secs = map[todayStr()]?.studySeconds || 0;
+  const goal = goalMin();
+  const pct = Math.min(1, secs / (goal * 60));
+  $("ringFg").setAttribute("stroke-dashoffset", String(C * (1 - pct)));
+  $("ringText").textContent = `${Math.floor(secs / 60)} / ${goal}`;
+  $("ringMsg").textContent = pct >= 1 ? "Goal complete. Great job! 🎉" : `${Math.max(0, goal - Math.floor(secs / 60))} min to reach today's goal`;
+  $("hoursBadge").textContent = `⏱ ${(secs / 3600).toFixed(1)}h`;
+
+  let i = all.length - 1;
+  if (!(map[all[i]]?.studySeconds > 0)) i--;
+  let streak = 0;
+  while (i >= 0 && map[all[i]]?.studySeconds > 0) { streak++; i--; }
+  $("streakBadge").textContent = `🔥 ${streak}`;
+
+  const week = $("weekRow"); week.replaceChildren();
+  all.slice(-7).forEach(key => {
+    const wrap = document.createElement("div");
+    const dot = document.createElement("i"); dot.textContent = "✓";
+    if (map[key]?.studySeconds > 0) dot.className = "on"; else dot.textContent = "";
+    const lab = document.createElement("span");
+    lab.textContent = new Date(key + "T00:00:00").toLocaleDateString("en", { weekday: "short" });
+    wrap.append(dot, lab); week.append(wrap);
+  });
+}
+
+/* ---------- Charts ---------- */
+async function fetchDaily(count){
+  const days = lastDays(count);
+  const q = query(collection(db, "users", user.uid, "daily"), where("date", ">=", days[0]), orderBy("date"));
+  const snap = await getDocs(q), map = {};
+  snap.forEach(item => map[item.id] = item.data());
+  return { days, map };
+}
+async function drawCharts(){
+  if (!user) return;
+  const { days: all, map } = await fetchDaily(30);
+  renderStats(all, map);
+  const days = all.slice(-range);
+  const labels = days.map(d => d.slice(5));
+  const attendance = days.map(d => {
+    const classes = map[d]?.classes || [];
+    return classes.length ? Math.round(classes.filter(c => c.done).length / classes.length * 100) : null;
+  });
+  const study = days.map(d => +((map[d]?.studySeconds || 0) / 3600).toFixed(2));
+  const css = getComputedStyle(document.body);
+  const grid = css.getPropertyValue("--line").trim(), muted = css.getPropertyValue("--muted").trim(), accent = css.getPropertyValue("--accent").trim();
+  const options = (max, title) => ({
+    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max, ticks: { color: muted }, grid: { color: grid }, title: { display: true, text: title, color: muted } },
+      x: { ticks: { color: muted, maxRotation: 60, autoSkip: true }, grid: { display: false } }
+    }
+  });
+  if (classChart) classChart.destroy();
+  if (studyChart) studyChart.destroy();
+  classChart = new Chart($("classChart"), { type: "bar", data: { labels, datasets: [{ data: attendance, backgroundColor: accent, borderRadius: 6 }] }, options: options(100, "%") });
+  studyChart = new Chart($("studyChart"), { type: "bar", data: { labels, datasets: [{ data: study, backgroundColor: accent, borderRadius: 6 }] }, options: options(undefined, "Hours") });
+}
+$("rangeTabs").onclick = e => {
+  const button = e.target.closest("button[data-d]"); if (!button) return;
+  range = Number(button.dataset.d);
+  [...$("rangeTabs").children].forEach(b => b.classList.toggle("active", b === button));
+  guarded(drawCharts);
+};
+
+/* ---------- Leaderboard ---------- */
+async function drawLeaderboard(){
+  const snap = await getDocs(query(collection(db, "leaderboard"), limit(500)));
+  const validDays = new Set(lastDays(lbRange)), rows = [];
+  snap.forEach(item => {
+    const value = item.data(); if (value.hidden) return;
+    let total = 0;
+    for (const [key, seconds] of Object.entries(value.days || {})) if (validDays.has(key)) total += Number(seconds) || 0;
+    if (total > 0) rows.push({ uid: item.id, name: value.name || "Student", total });
+  });
+  rows.sort((a, b) => b.total - a.total);
+  const ul = $("lbList"); ul.replaceChildren();
+  $("lbEmpty").classList.toggle("hidden", rows.length > 0);
+  rows.slice(0, 20).forEach((row, index) => {
+    const li = document.createElement("li"); if (row.uid === user.uid) li.className = "me";
+    const rank = document.createElement("span"); rank.className = "rank"; rank.textContent = String(index + 1);
+    const name = document.createElement("span"); name.className = "nm"; name.textContent = row.uid === user.uid ? `${row.name} (You)` : row.name;
+    const time = document.createElement("span"); time.textContent = hm(row.total);
+    li.append(rank, name, time); ul.append(li);
+  });
+}
+$("lbTabs").onclick = e => {
+  const button = e.target.closest("button[data-d]"); if (!button) return;
+  lbRange = Number(button.dataset.d);
+  [...$("lbTabs").children].forEach(b => b.classList.toggle("active", b === button));
+  guarded(drawLeaderboard);
+};
+$("hideMe").onchange = () => guarded(async () => {
+  profile.hideFromBoard = $("hideMe").checked;
+  await updateDoc(doc(db, "users", user.uid), { hideFromBoard: profile.hideFromBoard });
+  await setDoc(doc(db, "leaderboard", user.uid), { name: profile.name, hidden: profile.hideFromBoard }, { merge: true });
+  await drawLeaderboard();
+});
+</script>
+</body>
+</html>
